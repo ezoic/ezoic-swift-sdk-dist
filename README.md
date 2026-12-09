@@ -40,13 +40,16 @@ Each comes with `EzoicConsentCore`, a small module with the consent types
 `import EzoicAdsSDK` and `import EzoicCmpSDK` re-export; you don't add it
 yourself.
 
-Xcode resolves three transitive packages alongside `EzoicAdsSDK`:
+Xcode resolves four transitive packages alongside `EzoicAdsSDK`:
 
 - `prebid-mobile-ios-sdk` (https://github.com/prebid/prebid-mobile-ios-sdk,
   pinned to the exact version the binary was built against; currently
   3.4.1) for header bidding. If your app also depends on Prebid directly,
   use this URL and the same version.
 - `swift-package-manager-google-mobile-ads` (13.x) for GAM
+- `swift-package-manager-google-interactive-media-ads-ios`
+  (https://github.com/googleads/swift-package-manager-google-interactive-media-ads-ios,
+  exactly 3.33.0) for Google IMA.
 - `swift-package-manager-amazon-aps`
   (https://github.com/amzn/swift-package-manager-amazon-aps, exactly
   5.6.6) for Amazon APS. If your app also adds Amazon's package, use the
