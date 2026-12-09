@@ -96,7 +96,17 @@ let package = Package(
         // below pulls it onto the consumer's search path through Amazon's
         // official package (product AmazonPublisherServicesSDK). Exact
         // 5.6.6 to match the version the binary was compiled against.
-        .package(url: "https://github.com/amzn/swift-package-manager-amazon-aps.git", exact: "5.6.6")
+        .package(url: "https://github.com/amzn/swift-package-manager-amazon-aps.git", exact: "5.6.6"),
+
+        // Google's Meta Audience Network mediation adapter (Meta through
+        // GAM SDK Bidding). Required: the binary leaves
+        // `GADMediationAdapterFacebook` (which GMA instantiates by class
+        // name) as an undefined symbol that this package resolves, so the
+        // adapter links into the app without `-ObjC`. Product
+        // MetaAdapterTarget brings the static adapter and Meta's static
+        // FBAudienceNetwork. Tag 6.21.100 is adapter 6.21.1.0
+        // (FBAudienceNetwork 6.21.1), which accepts GMA 13.0 and later.
+        .package(url: "https://github.com/googleads/googleads-mobile-ios-mediation-meta.git", exact: "6.21.100")
     ],
     targets: [
         // Closed-source binaries. Module names end in `Binary` so they don't
@@ -170,6 +180,10 @@ let package = Package(
                 .product(
                     name: "AmazonPublisherServicesSDK",
                     package: "swift-package-manager-amazon-aps"
+                ),
+                .product(
+                    name: "MetaAdapterTarget",
+                    package: "googleads-mobile-ios-mediation-meta"
                 )
             ],
             path: "Sources/EzoicAdsSDK"

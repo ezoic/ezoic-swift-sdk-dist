@@ -40,7 +40,7 @@ Each comes with `EzoicConsentCore`, a small module with the consent types
 `import EzoicAdsSDK` and `import EzoicCmpSDK` re-export; you don't add it
 yourself.
 
-Xcode resolves three transitive packages alongside `EzoicAdsSDK`:
+Xcode resolves four transitive packages alongside `EzoicAdsSDK`:
 
 - `prebid-mobile-ios-sdk` (https://github.com/prebid/prebid-mobile-ios-sdk,
   pinned to the exact version the binary was built against; currently
@@ -51,6 +51,15 @@ Xcode resolves three transitive packages alongside `EzoicAdsSDK`:
   (https://github.com/amzn/swift-package-manager-amazon-aps, exactly
   5.6.6) for Amazon APS. If your app also adds Amazon's package, use the
   same version.
+- `googleads-mobile-ios-mediation-meta`
+  (https://github.com/googleads/googleads-mobile-ios-mediation-meta,
+  exactly tag 6.21.100: adapter 6.21.1.0 with Meta Audience Network SDK
+  6.21.1), so Meta Audience Network bids through GAM SDK Bidding. Both
+  libraries are static, so nothing extra is embedded in your app. The SDK links the
+  adapter itself, so no `-ObjC` is needed, and it can't be removed: the
+  SDK references the adapter class and fails to link without it. If your
+  app also adds Google's Meta adapter or `FBAudienceNetwork`, use the
+  same versions.
 
 ### Swift Package Manager (Package.swift)
 
@@ -164,6 +173,11 @@ For App Tracking Transparency (recommended) also add:
 <key>NSUserTrackingUsageDescription</key>
 <string>This identifier will be used to deliver personalized ads to you.</string>
 ```
+
+Add the SKAdNetwork IDs of the demand the SDK uses to `SKAdNetworkItems`,
+including Meta Audience Network's `v9wttpbfk9.skadnetwork` and
+`n38lu8286q.skadnetwork`. The full list is at
+[docs.ezoic.com/skadnetworkids.xml](https://docs.ezoic.com/skadnetworkids.xml).
 
 ## Versioning
 
