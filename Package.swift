@@ -36,6 +36,14 @@
 // CMP (static archives only contribute what something references).
 // `EzoicAdsSDKWithoutCMP` leaves that target, and so every byte of the CMP,
 // out; the SDK then behaves as with `cmpEnabled = false`.
+//
+// With or without Meta Audience Network
+// Meta bids through Google Ad Manager SDK Bidding with Google's Meta
+// mediation adapter, which Google Mobile Ads creates by class name. The
+// `EzoicAdsSDKMeta` target (one C file) references that class, which links
+// the adapter and Meta's SDK into the app without `-ObjC`. The `…NoMeta`
+// products leave it out: no Meta code, and the SDK no longer reports Meta
+// as available.
 
 import PackageDescription
 
@@ -45,16 +53,28 @@ let package = Package(
         .iOS(.v15)
     ],
     products: [
-        // The ads SDK with the built-in TCF CMP. Most apps want this one.
+        // The ads SDK with the built-in TCF CMP and Meta Audience Network.
+        // Most apps want this one.
         .library(
             name: "EzoicAdsSDK",
-            targets: ["EzoicAdsSDK", "EzoicAdsSDKCmpLink"]
+            targets: ["EzoicAdsSDK", "EzoicAdsSDKCmpLink", "EzoicAdsSDKMeta"]
         ),
         // The ads SDK without the built-in CMP, for apps that use another CMP
         // (also set `cmpEnabled = false`). Same `import EzoicAdsSDK`; no CMP
-        // code is linked. Add one of the two ads products, not both.
+        // code is linked. Add one of the ads products, not several.
         .library(
             name: "EzoicAdsSDKWithoutCMP",
+            targets: ["EzoicAdsSDK", "EzoicAdsSDKMeta"]
+        ),
+        // The two above without Meta Audience Network, for apps that must not
+        // include Meta's SDK (Meta does not allow it in apps whose primary
+        // audience is children under 13).
+        .library(
+            name: "EzoicAdsSDKNoMeta",
+            targets: ["EzoicAdsSDK", "EzoicAdsSDKCmpLink"]
+        ),
+        .library(
+            name: "EzoicAdsSDKWithoutCMPNoMeta",
             targets: ["EzoicAdsSDK"]
         ),
         // The built-in TCF CMP alone, for Ezoic publishers whose app doesn't
@@ -98,14 +118,11 @@ let package = Package(
         // 5.6.6 to match the version the binary was compiled against.
         .package(url: "https://github.com/amzn/swift-package-manager-amazon-aps.git", exact: "5.6.6"),
 
-        // Google's Meta Audience Network mediation adapter (Meta through
-        // GAM SDK Bidding). Required: the binary leaves
-        // `GADMediationAdapterFacebook` (which GMA instantiates by class
-        // name) as an undefined symbol that this package resolves, so the
-        // adapter links into the app without `-ObjC`. Product
-        // MetaAdapterTarget brings the static adapter and Meta's static
-        // FBAudienceNetwork. Tag 6.21.100 is adapter 6.21.1.0
-        // (FBAudienceNetwork 6.21.1), which accepts GMA 13.0 and later.
+        // Google's Meta Audience Network mediation adapter, used only by the
+        // `EzoicAdsSDKMeta` target. Product MetaAdapterTarget brings the
+        // static adapter and Meta's static FBAudienceNetwork. Tag 6.21.100
+        // is adapter 6.21.1.0 (FBAudienceNetwork 6.21.1), which accepts GMA
+        // 13.0 and later.
         .package(url: "https://github.com/googleads/googleads-mobile-ios-mediation-meta.git", exact: "6.21.100")
     ],
     targets: [
@@ -180,10 +197,6 @@ let package = Package(
                 .product(
                     name: "AmazonPublisherServicesSDK",
                     package: "swift-package-manager-amazon-aps"
-                ),
-                .product(
-                    name: "MetaAdapterTarget",
-                    package: "googleads-mobile-ios-mediation-meta"
                 )
             ],
             path: "Sources/EzoicAdsSDK"
@@ -199,6 +212,21 @@ let package = Package(
                 .target(name: "EzoicCmpSDK")
             ],
             path: "Sources/EzoicAdsSDKCmpLink"
+        ),
+
+        // Links Google's Meta adapter into apps that use the `EzoicAdsSDK` or
+        // `EzoicAdsSDKWithoutCMP` product. One C file,
+        // `Sources/EzoicAdsSDKMeta/AdapterLinks.c`, that references the
+        // adapter class.
+        .target(
+            name: "EzoicAdsSDKMeta",
+            dependencies: [
+                .product(
+                    name: "MetaAdapterTarget",
+                    package: "googleads-mobile-ios-mediation-meta"
+                )
+            ],
+            path: "Sources/EzoicAdsSDKMeta"
         )
     ]
 )
