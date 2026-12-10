@@ -31,8 +31,9 @@ Central as `com.ezoic.sdk:ezoic-ads-sdk`.
 
 | Product | What it is |
 |---|---|
-| `EzoicAdsSDK` | The ads SDK with the built-in CMP. Most apps want this one. |
+| `EzoicAdsSDK` | The ads SDK with the built-in CMP and Meta Audience Network. Most apps want this one. |
 | `EzoicAdsSDKWithoutCMP` | The ads SDK without the built-in CMP, for apps that use another CMP (also set `cmpEnabled = false`). Same `import EzoicAdsSDK`; none of the CMP's code is linked. See [Using your own CMP](#using-your-own-cmp). |
+| `EzoicAdsSDKNoMeta`, `EzoicAdsSDKWithoutCMPNoMeta` | The same two without Meta Audience Network. See [Leaving Meta out](#leaving-meta-out). |
 | `EzoicCmpSDK` | The built-in CMP alone, for Ezoic publishers whose app doesn't use Ezoic ads. |
 
 Each comes with `EzoicConsentCore`, a small module with the consent types
@@ -40,7 +41,7 @@ Each comes with `EzoicConsentCore`, a small module with the consent types
 `import EzoicAdsSDK` and `import EzoicCmpSDK` re-export; you don't add it
 yourself.
 
-Xcode resolves three transitive packages alongside `EzoicAdsSDK`:
+Xcode resolves four transitive packages alongside `EzoicAdsSDK`:
 
 - `prebid-mobile-ios-sdk` (https://github.com/prebid/prebid-mobile-ios-sdk,
   pinned to the exact version the binary was built against; currently
@@ -51,6 +52,23 @@ Xcode resolves three transitive packages alongside `EzoicAdsSDK`:
   (https://github.com/amzn/swift-package-manager-amazon-aps, exactly
   5.6.6) for Amazon APS. If your app also adds Amazon's package, use the
   same version.
+- `googleads-mobile-ios-mediation-meta`
+  (https://github.com/googleads/googleads-mobile-ios-mediation-meta,
+  exactly tag 6.21.100: adapter 6.21.1.0 with Meta Audience Network SDK
+  6.21.1), so Meta Audience Network bids through GAM SDK Bidding. Both
+  libraries are static, so nothing extra is embedded in your app. The
+  `EzoicAdsSDK` and `EzoicAdsSDKWithoutCMP` products link the adapter
+  themselves, so no `-ObjC` is needed. If your app also adds Google's Meta
+  adapter or `FBAudienceNetwork`, use the same versions.
+
+### Leaving Meta out
+
+Meta does not allow its SDK in apps whose primary audience is children
+under 13, or ad requests for users an age gate identifies as under 13.
+Such apps add `EzoicAdsSDKNoMeta` (or `EzoicAdsSDKWithoutCMPNoMeta`)
+instead of `EzoicAdsSDK`. Same `import EzoicAdsSDK`; the app still
+builds, no Meta code is linked, and Meta no longer bids. With CocoaPods,
+use `pod 'EzoicAdsSDK/Core'` instead of `pod 'EzoicAdsSDK'`.
 
 ### Swift Package Manager (Package.swift)
 
@@ -103,8 +121,9 @@ pod 'EzoicAdsSDK', '~> 1.0'
 ```
 
 Then `pod install`. The pod vends a CocoaPods build of the same sources
-and brings in `PrebidMobile`, `Google-Mobile-Ads-SDK` and
-`AmazonPublisherServicesSDK` transitively. In Swift, import the binary
+and brings in `PrebidMobile`, `Google-Mobile-Ads-SDK`,
+`AmazonPublisherServicesSDK` and (in the default `Meta` subspec)
+`GoogleMobileAdsMediationFacebook` transitively. In Swift, import the binary
 module:
 
 ```swift
@@ -164,6 +183,11 @@ For App Tracking Transparency (recommended) also add:
 <key>NSUserTrackingUsageDescription</key>
 <string>This identifier will be used to deliver personalized ads to you.</string>
 ```
+
+Add the SKAdNetwork IDs of the demand the SDK uses to `SKAdNetworkItems`,
+including Meta Audience Network's `v9wttpbfk9.skadnetwork` and
+`n38lu8286q.skadnetwork`. The full list is at
+[docs.ezoic.com/skadnetworkids.xml](https://docs.ezoic.com/skadnetworkids.xml).
 
 ## Versioning
 

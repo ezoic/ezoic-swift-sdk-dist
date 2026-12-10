@@ -26,7 +26,6 @@ Pod::Spec.new do |s|
   s.source = {
     :http => "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/#{s.version}/EzoicAdsSDK-#{s.version}-cocoapods.xcframework.zip"
   }
-  s.vendored_frameworks = 'EzoicAdsSDKBinary.xcframework'
 
   # The binary's .swiftinterface references these modules, so consumers need
   # them on the search path. CocoaPods pod names -> modules:
@@ -37,9 +36,27 @@ Pod::Spec.new do |s|
   # longer embeds a private copy), and PrebidMobile's Swift ABI is not
   # library-evolution stable — must match the version the binary was built
   # against (source repo Package.resolved). Keep in step with Package.swift.
-  s.dependency 'PrebidMobile', '3.4.1'
-  s.dependency 'Google-Mobile-Ads-SDK', '~> 13.0'
-  # Amazon APS (TAM). Exact 5.6.6, the version the binary is compiled against
-  # (same as the SwiftPM amzn/swift-package-manager-amazon-aps pin).
-  s.dependency 'AmazonPublisherServicesSDK', '5.6.6'
+  #
+  # `Core` is the SDK alone; `Meta` adds Google's Meta Audience Network
+  # adapter (Meta through Google Ad Manager SDK Bidding). Both are installed
+  # by default; apps that must not include Meta's SDK use
+  # `pod 'EzoicAdsSDK/Core'`.
+  s.default_subspecs = ['Core', 'Meta']
+
+  s.subspec 'Core' do |core|
+    core.vendored_frameworks = 'EzoicAdsSDKBinary.xcframework'
+    core.dependency 'PrebidMobile', '3.4.1'
+    core.dependency 'Google-Mobile-Ads-SDK', '~> 13.0'
+    # Amazon APS (TAM). Exact 5.6.6, the version the binary is compiled against
+    # (same as the SwiftPM amzn/swift-package-manager-amazon-aps pin).
+    core.dependency 'AmazonPublisherServicesSDK', '5.6.6'
+  end
+
+  # Same adapter as the SwiftPM googleads-mobile-ios-mediation-meta 6.21.100
+  # pin; it brings FBAudienceNetwork 6.21.1. Google Mobile Ads creates the
+  # adapter by class name; CocoaPods links the app with -ObjC, which loads it.
+  s.subspec 'Meta' do |meta|
+    meta.dependency 'EzoicAdsSDK/Core'
+    meta.dependency 'GoogleMobileAdsMediationFacebook', '6.21.1.0'
+  end
 end
