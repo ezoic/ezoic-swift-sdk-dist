@@ -30,6 +30,17 @@
 // Same approach used by Google's swift-package-manager-google-mobile-ads
 // dist repo.
 //
+// Privacy manifests (1.28.0+)
+// Each XCFramework carries its PrivacyInfo.xcprivacy at the framework root,
+// which Xcode copies into an app whose app target links the package. When
+// only a framework target links it (Unity's `UnityFramework`), the static
+// frameworks are never embedded and the app would ship without Ezoic's
+// manifests. So each wrapper target also lists the same file as a resource:
+// SwiftPM's resource bundle reaches the app either way (an app target that
+// links the package directly gets both copies, which is harmless). The files
+// under `Sources/*/PrivacyInfo.xcprivacy` are synced from the source repo by
+// `Distribution/bump-dist-manifest.sh` on every release; don't edit them here.
+//
 // With or without the built-in CMP
 // The `EzoicAdsSDK` product links the CMP: its `EzoicAdsSDKCmpLink` target
 // references the CMP's provider class, which makes the linker include the
@@ -138,7 +149,8 @@ let package = Package(
             dependencies: [
                 .target(name: "EzoicConsentCoreBinary")
             ],
-            path: "Sources/EzoicConsentCore"
+            path: "Sources/EzoicConsentCore",
+            resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
 
         // Wrapper for the CMP. One Swift file:
@@ -150,7 +162,8 @@ let package = Package(
                 .target(name: "EzoicCmpSDKBinary"),
                 .target(name: "EzoicConsentCore")
             ],
-            path: "Sources/EzoicCmpSDK"
+            path: "Sources/EzoicCmpSDK",
+            resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
 
         // Wrapper for the ads SDK: re-exports the binary and wires up its
@@ -172,7 +185,8 @@ let package = Package(
                     package: "swift-package-manager-amazon-aps"
                 )
             ],
-            path: "Sources/EzoicAdsSDK"
+            path: "Sources/EzoicAdsSDK",
+            resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
 
         // Links the built-in CMP into apps that use the `EzoicAdsSDK`
