@@ -30,6 +30,17 @@
 // Same approach used by Google's swift-package-manager-google-mobile-ads
 // dist repo.
 //
+// Privacy manifests (1.28.0+)
+// Each XCFramework carries its PrivacyInfo.xcprivacy at the framework root,
+// which Xcode copies into an app whose app target links the package. When
+// only a framework target links it (Unity's `UnityFramework`), the static
+// frameworks are never embedded and the app would ship without Ezoic's
+// manifests. So each wrapper target also lists the same file as a resource:
+// SwiftPM's resource bundle reaches the app either way (an app target that
+// links the package directly gets both copies, which is harmless). The files
+// under `Sources/*/PrivacyInfo.xcprivacy` are synced from the source repo by
+// `Distribution/bump-dist-manifest.sh` on every release; don't edit them here.
+//
 // With or without the built-in CMP
 // The `EzoicAdsSDK` product links the CMP: its `EzoicAdsSDKCmpLink` target
 // references the CMP's provider class, which makes the linker include the
@@ -139,22 +150,22 @@ let package = Package(
         // The consent core. No dependencies.
         .binaryTarget(
             name: "EzoicConsentCoreBinary",
-            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.27.1/EzoicConsentCore-1.27.1.xcframework.zip",
-            checksum: "33a1c7ff7184fa88d03f3dd1b170ed72b376ab196fbae7e0e71ce7a090f78322"
+            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.28.1/EzoicConsentCore-1.28.1.xcframework.zip",
+            checksum: "d00ea43724a324ac2931997902d6d977d41b343676bc1c178d7a2dae72e9ff64"
         ),
 
         // The built-in CMP. Imports the core.
         .binaryTarget(
             name: "EzoicCmpSDKBinary",
-            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.27.1/EzoicCmpSDK-1.27.1.xcframework.zip",
-            checksum: "d329741815911a453edf4e7a90963236059477a2513f4f1bee5bf22734b36bc4"
+            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.28.1/EzoicCmpSDK-1.28.1.xcframework.zip",
+            checksum: "1b9a4670b88fdd7f856e68a1d5b36d2a9b927c43a3117611afbd46c1b5635f07"
         ),
 
         // The ads SDK. Imports the core; never the CMP.
         .binaryTarget(
             name: "EzoicAdsSDKBinary",
-            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.27.1/EzoicAdsSDK-1.27.1.xcframework.zip",
-            checksum: "d83b97cd21e8eb27d2ddb2bd46085884e691f852e1d1e98a2ec5f349d3cb63fa"
+            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.28.1/EzoicAdsSDK-1.28.1.xcframework.zip",
+            checksum: "3b5a3e2ebf55a80da91ae45f35c44af2c0ae6c60411a4b18cae469cb35dd6851"
         ),
 
         // Wrapper for the core. One Swift file:
@@ -165,7 +176,8 @@ let package = Package(
             dependencies: [
                 .target(name: "EzoicConsentCoreBinary")
             ],
-            path: "Sources/EzoicConsentCore"
+            path: "Sources/EzoicConsentCore",
+            resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
 
         // Wrapper for the CMP. One Swift file:
@@ -177,7 +189,8 @@ let package = Package(
                 .target(name: "EzoicCmpSDKBinary"),
                 .target(name: "EzoicConsentCore")
             ],
-            path: "Sources/EzoicCmpSDK"
+            path: "Sources/EzoicCmpSDK",
+            resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
 
         // Wrapper for the ads SDK: re-exports the binary and wires up its
@@ -199,7 +212,8 @@ let package = Package(
                     package: "swift-package-manager-amazon-aps"
                 )
             ],
-            path: "Sources/EzoicAdsSDK"
+            path: "Sources/EzoicAdsSDK",
+            resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
 
         // Links the built-in CMP into apps that use the `EzoicAdsSDK`
