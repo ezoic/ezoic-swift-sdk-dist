@@ -48,6 +48,9 @@ Xcode resolves four transitive packages alongside `EzoicAdsSDK`:
   3.4.1) for header bidding. If your app also depends on Prebid directly,
   use this URL and the same version.
 - `swift-package-manager-google-mobile-ads` (13.x) for GAM
+- `swift-package-manager-google-interactive-media-ads-ios`
+  (https://github.com/googleads/swift-package-manager-google-interactive-media-ads-ios,
+  exactly 3.33.0) for Google IMA.
 - `swift-package-manager-amazon-aps`
   (https://github.com/amzn/swift-package-manager-amazon-aps, exactly
   5.6.6) for Amazon APS. If your app also adds Amazon's package, use the
