@@ -112,7 +112,7 @@ use `pod 'EzoicAdsSDK/Core'` instead of `pod 'EzoicAdsSDK'`.
 dependencies: [
     .package(
         url: "https://github.com/ezoic/ezoic-swift-sdk-dist.git",
-        exact: "1.32.0"
+        exact: "1.33.0"
     )
 ],
 targets: [
