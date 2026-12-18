@@ -15,6 +15,8 @@ Central as `com.ezoic.sdk:ezoic-ads-sdk`.
   `BUILD_LIBRARY_FOR_DISTRIBUTION=YES`, so it is module-stable across
   consumer Swift versions from 6.2 on; Xcode 27 is verified in CI)
 - Swift 5.9 or later
+- Google Mobile Ads 13.3 or later, below 14 (resolved by Swift Package
+  Manager; an app that pins an older 13.x must move to 13.3 or later)
 
 ## Installation
 
@@ -41,13 +43,16 @@ Each comes with `EzoicConsentCore`, a small module with the consent types
 `import EzoicAdsSDK` and `import EzoicCmpSDK` re-export; you don't add it
 yourself.
 
-Xcode resolves four transitive packages alongside `EzoicAdsSDK`:
+Every ads product includes InMobi; see [InMobi](#inmobi).
+
+Xcode resolves five transitive packages alongside `EzoicAdsSDK`:
 
 - `prebid-mobile-ios-sdk` (https://github.com/prebid/prebid-mobile-ios-sdk,
   pinned to the exact version the binary was built against; currently
   3.4.1) for header bidding. If your app also depends on Prebid directly,
   use this URL and the same version.
-- `swift-package-manager-google-mobile-ads` (13.x) for GAM
+- `swift-package-manager-google-mobile-ads` (13.3 or later, below 14) for
+  GAM
 - `swift-package-manager-amazon-aps`
   (https://github.com/amzn/swift-package-manager-amazon-aps, exactly
   5.6.6) for Amazon APS. If your app also adds Amazon's package, use the
@@ -60,6 +65,37 @@ Xcode resolves four transitive packages alongside `EzoicAdsSDK`:
   `EzoicAdsSDK` and `EzoicAdsSDKWithoutCMP` products link the adapter
   themselves, so no `-ObjC` is needed. If your app also adds Google's Meta
   adapter or `FBAudienceNetwork`, use the same versions.
+- `googleads-mobile-ios-mediation-inmobi`
+  (https://github.com/googleads/googleads-mobile-ios-mediation-inmobi,
+  exactly tag 11.5.000: adapter 11.5.0.0 with InMobi SDK 11.5.0), so InMobi
+  bids through GAM SDK Bidding. See [InMobi](#inmobi).
+
+### InMobi
+
+InMobi bids for your banner, interstitial and rewarded inventory through
+Google Ad Manager SDK Bidding, with Google's InMobi mediation adapter.
+Those impressions report as Google Ad Manager. Your app needs no InMobi
+account, placement IDs or code: Ezoic sets the placements up in Google Ad
+Manager.
+
+- **In every ads product.** `EzoicAdsSDK`, `EzoicAdsSDKWithoutCMP`,
+  `EzoicAdsSDKNoMeta` and `EzoicAdsSDKWithoutCMPNoMeta` all include it and
+  link the adapter themselves, so no `-ObjC` is needed.
+- **Google Mobile Ads 13.3 or later.** The adapter requires it.
+- **`InMobiSDK.framework` is a dynamic framework.** Xcode embeds it when
+  your app target links the package. If only a framework target links it
+  (Unity's `UnityFramework`, for example), also add `InMobiSDK` to the app
+  target so it is embedded; otherwise the app stops at launch with
+  `Library not loaded: @rpath/InMobiSDK.framework`. If your app also adds
+  Google's InMobi adapter or `InMobiSDK`, use the same versions.
+- **SKAdNetwork.** Add InMobi's `wzmmz9fp6w.skadnetwork` to
+  `SKAdNetworkItems`; see [Info.plist](#infoplist).
+- **Privacy.** Google's adapter passes the SDK's COPPA setting to InMobi as
+  age-restricted, and InMobi reads the `IABTCF_*` / `IABGPP_*` consent
+  strings the built-in CMP or your CMP stores. `InMobiSDK.framework` ships
+  its own privacy manifest; include InMobi in your App Store privacy
+  answers.
+- **CocoaPods** is frozen (below) and does not include InMobi.
 
 ### Leaving Meta out
 
@@ -185,8 +221,8 @@ For App Tracking Transparency (recommended) also add:
 ```
 
 Add the SKAdNetwork IDs of the demand the SDK uses to `SKAdNetworkItems`,
-including Meta Audience Network's `v9wttpbfk9.skadnetwork` and
-`n38lu8286q.skadnetwork`. The full list is at
+including InMobi's `wzmmz9fp6w.skadnetwork` and Meta Audience Network's
+`v9wttpbfk9.skadnetwork` and `n38lu8286q.skadnetwork`. The full list is at
 [docs.ezoic.com/skadnetworkids.xml](https://docs.ezoic.com/skadnetworkids.xml).
 
 ## Versioning
