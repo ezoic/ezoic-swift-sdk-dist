@@ -1,3 +1,10 @@
+# FROZEN: this podspec is no longer released or kept in step with the SDK.
+# CocoaPods trunk went read-only on December 2, 2026; the last EzoicAdsSDK on
+# trunk is 1.19.1, and `s.version` below is not bumped by the release scripts
+# (Distribution/release-from-artifact.sh in ezoic-swift-sdk leaves it alone).
+# It also vendors only EzoicAdsSDKBinary, which since 1.24.0 can't link without
+# EzoicConsentCoreBinary. Use Swift Package Manager (Package.swift); CocoaPods
+# wrappers vendor the `-cocoapods` zips from the GitHub Releases directly.
 Pod::Spec.new do |s|
   s.name             = 'EzoicAdsSDK'
   s.version          = '1.21.0'
