@@ -164,22 +164,22 @@ let package = Package(
         // The consent core. No dependencies.
         .binaryTarget(
             name: "EzoicConsentCoreBinary",
-            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.33.3/EzoicConsentCore-1.33.3.xcframework.zip",
-            checksum: "2fb5c66603e09b3306d19ed81eb5860e569abab35e1185de9d7820e0e9ff4ce1"
+            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.34.0/EzoicConsentCore-1.34.0.xcframework.zip",
+            checksum: "1d762e709a9cf20be5e46dd64cd7a37133cf37e34dcd085154ad9a369f3f0075"
         ),
 
         // The built-in CMP. Imports the core.
         .binaryTarget(
             name: "EzoicCmpSDKBinary",
-            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.33.3/EzoicCmpSDK-1.33.3.xcframework.zip",
-            checksum: "e265f65962246d0ca9ac52c22bd74196a65da490f1ccf7e43c591e6abb7b7f04"
+            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.34.0/EzoicCmpSDK-1.34.0.xcframework.zip",
+            checksum: "45d9a15e223e06f0fe638d057533da30d606e2b18e11cc9a8a35bd16574c7e9b"
         ),
 
         // The ads SDK. Imports the core; never the CMP.
         .binaryTarget(
             name: "EzoicAdsSDKBinary",
-            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.33.3/EzoicAdsSDK-1.33.3.xcframework.zip",
-            checksum: "cff980e251b1ce485f7e8628ebaad08fa9ac21b03e0c8469e0dabebb5a0cc557"
+            url: "https://github.com/ezoic/ezoic-swift-sdk-dist/releases/download/1.34.0/EzoicAdsSDK-1.34.0.xcframework.zip",
+            checksum: "7b52bb3ef00bbf50a2375a18495ac2e766faa4523005ca74ddf18b053a07ae58"
         ),
 
         // Wrapper for the core. One Swift file:
